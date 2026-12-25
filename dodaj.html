@@ -18,7 +18,7 @@ body {
 h2 { margin: 0 0 8px; text-align: center; }
 .note { text-align: center; color: #64748b; font-size: .9rem; margin-bottom: 24px; }
 label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: .95rem; }
-input, textarea {
+input, textarea, select {
   width: 100%;
   padding: 12px 14px;
   font-size: 1rem;
@@ -84,6 +84,17 @@ button:disabled { background: #94a3b8; cursor: not-allowed; }
 <label>Tytuł</label>
 <input id="title" placeholder="np. Smok, Kot, Rakieta..." required>
 
+<label>Kategoria</label>
+<select id="category">
+  <option value="Inne">Inne</option>
+  <option value="Zwierzęta">Zwierzęta</option>
+  <option value="Fantastyka">Fantastyka</option>
+  <option value="Sport">Sport</option>
+  <option value="Natura">Natura</option>
+  <option value="Jedzenie">Jedzenie</option>
+  <option value="Kosmos">Kosmos</option>
+</select>
+
 <label>Opis (opcjonalnie)</label>
 <textarea id="desc" placeholder="Krótki opis wzoru..."></textarea>
 
@@ -136,6 +147,7 @@ function showPreview(file) {
 async function upload() {
   const token = tokenInput.value.trim();
   const title = document.getElementById('title').value.trim();
+  const category = document.getElementById('category').value;
   const desc = document.getElementById('desc').value.trim();
   const file = fileInput.files[0];
   const status = document.getElementById('status');
@@ -170,6 +182,7 @@ async function upload() {
     designs.push({
       id,
       title,
+      category,
       description: desc,
       image: imagePath,
       date: new Date().toISOString().slice(0, 10)
