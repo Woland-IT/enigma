@@ -39,6 +39,25 @@ header a {
   transition: transform .15s, background .15s;
 }
 header a:hover { background: #4f46e5; transform: translateY(-1px); }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 16px;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 500;
+}
+.filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
 .container { max-width: 1200px; margin: 0 auto; padding: 28px 16px; }
 .gallery {
   display: grid;
@@ -54,12 +73,22 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   position: relative;
 }
 .card:hover { transform: translateY(-4px); }
-.card h3 { margin: 0 0 14px; text-align: center; font-size: 1.25rem; }
+.card h3 { margin: 0 0 6px; text-align: center; font-size: 1.25rem; }
+.category-badge {
+  display: block;
+  text-align: center;
+  font-size: .75rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
 .tshirt-stage {
   position: relative;
   width: 260px;
   height: 300px;
-  margin: 0 auto 16px;
+  margin: 0 auto 12px;
   cursor: zoom-in;
 }
 .tshirt-stage svg { display: block; filter: drop-shadow(0 8px 12px rgba(0,0,0,.12)); }
@@ -73,29 +102,36 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   object-fit: contain;
   pointer-events: none;
 }
-.colors {
+.models, .colors {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
-  margin: 12px 0 16px;
+  margin: 8px 0;
   flex-wrap: wrap;
 }
+.model-btn, .color-btn {
+  padding: 4px 10px;
+  font-size: .75rem;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  cursor: pointer;
+}
+.model-btn.active { background: #e0e7ff; border-color: var(--accent); color: #3730a3; font-weight: 600; }
 .color-btn {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border-radius: 50%;
   border: 3px solid white;
-  box-shadow: 0 0 0 1px #e2e8f0, 0 2px 4px rgba(0,0,0,.1);
-  cursor: pointer;
-  transition: transform .15s;
+  box-shadow: 0 0 0 1px #e2e8f0;
 }
-.color-btn:hover { transform: scale(1.15); }
 .desc {
   text-align: center;
   color: var(--muted);
   font-size: .95rem;
   min-height: 1.4em;
-  margin: 0 0 12px;
+  margin: 8px 0 12px;
   line-height: 1.4;
 }
 .reactions {
@@ -162,7 +198,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   overflow: auto;
 }
 .modal-box h3 { margin: 0 0 16px; }
-.modal-box input, .modal-box textarea {
+.modal-box input, .modal-box textarea, .modal-box select {
   width: 100%;
   padding: 10px;
   margin: 6px 0 12px;
@@ -177,7 +213,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 #editPreview { text-align: center; margin: 8px 0; }
 #editPreview img { max-width: 140px; max-height: 140px; border-radius: 8px; background: repeating-conic-gradient(#eee 0% 25%, white 0% 50%) 50% / 16px 16px; }
 .zoom-modal .modal-box {
-  max-width: 520px;
+  max-width: 540px;
   text-align: center;
   padding: 16px;
 }
@@ -217,6 +253,8 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   <a href="dodaj.html">+ Dodaj nowy wzór</a>
 </header>
 
+<div class="filters" id="filters"></div>
+
 <div class="container">
   <div id="gallery" class="gallery"></div>
 </div>
@@ -225,6 +263,15 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   <div class="modal-box">
     <h3>Edytuj wzór</h3>
     <input id="editTitle" placeholder="Tytuł">
+    <select id="editCategory">
+      <option value="Inne">Inne</option>
+      <option value="Zwierzęta">Zwierzęta</option>
+      <option value="Fantastyka">Fantastyka</option>
+      <option value="Sport">Sport</option>
+      <option value="Natura">Natura</option>
+      <option value="Jedzenie">Jedzenie</option>
+      <option value="Kosmos">Kosmos</option>
+    </select>
     <textarea id="editDesc" rows="3" placeholder="Opis"></textarea>
     <label style="font-weight:600;font-size:.9rem">Podmień obrazek (opcjonalnie)</label>
     <input type="file" id="editFile" accept="image/*" style="margin-top:6px">
@@ -242,17 +289,17 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
     <h3 id="zoomTitle" style="margin-top:0"></h3>
     <div class="zoom-stage">
       <svg viewBox="0 0 240 300" width="400">
-        <path id="zoomShirt" d="M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+        <path id="zoomShirt" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
       </svg>
       <img id="zoomDesign" class="zoom-design" src="" alt="">
     </div>
-    <div class="colors" id="zoomColors" style="margin-top:12px"></div>
+    <div class="models" id="zoomModels" style="margin-top:12px"></div>
+    <div class="colors" id="zoomColors" style="margin-top:8px"></div>
   </div>
 </div>
 
 <script>
 const REPO = 'Woland-IT/enigma';
-const SHIRT_PATH = "M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z";
 const COLORS = [
   {c:'#ffffff',n:'Biała'},
   {c:'#1e293b',n:'Czarna'},
@@ -263,98 +310,159 @@ const COLORS = [
   {c:'#a855f7',n:'Fioletowa'},
   {c:'#ec4899',n:'Różowa'}
 ];
+const MODELS = {
+  classic: "M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z",
+  longsleeve: "M50,20 C50,20 85,42 120,42 C155,42 190,20 190,20 L245,85 L210,140 L185,115 L185,280 L55,280 L55,115 L30,140 L-5,85 Z",
+  tank: "M80,25 L110,40 Q120,48 130,40 L160,25 L190,55 L165,90 L155,80 L155,280 L85,280 L85,80 L75,90 L50,55 Z",
+  hoodie: "M55,35 C55,35 90,55 120,55 C150,55 185,35 185,35 L220,80 L195,125 L175,105 L175,270 L65,270 L65,105 L45,125 L20,80 Z M90,35 Q120,15 150,35",
+  kids: "M70,30 C70,30 95,48 120,48 C145,48 170,30 170,30 L205,75 L185,115 L165,100 L165,270 L75,270 L75,100 L55,115 L35,75 Z"
+};
+const MODEL_NAMES = { classic:'Klasyczna', longsleeve:'Długi rękaw', tank:'Tank', hoodie:'Bluza', kids:'Dziecięca' };
+let currentFilter = 'Wszystkie';
+let allDesigns = [];
 let currentEditId = null;
 let currentEditImage = null;
 
 async function load() {
-  const gallery = document.getElementById('gallery');
   const hasToken = !!localStorage.getItem('gh_token');
   try {
     const res = await fetch('designs.json?' + Date.now());
     if (!res.ok) throw new Error();
-    const designs = await res.json();
-
-    if (!designs.length) {
-      gallery.innerHTML = `
-        <div class="empty" style="grid-column:1/-1">
-          <h2>Brak wzorów</h2>
-          <p>Dodaj pierwszy wzór klikając przycisk na górze.</p>
-        </div>`;
-      return;
-    }
-
-    gallery.innerHTML = '';
-    designs.slice().reverse().forEach(d => {
-      const reactions = JSON.parse(localStorage.getItem('react-' + d.id) || '{"fire":0,"heart":0,"up":0,"down":0}');
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <h3>${escapeHtml(d.title)}</h3>
-        <div class="tshirt-stage" data-id="${d.id}" data-title="${escapeHtml(d.title)}" data-image="${d.image}">
-          <svg viewBox="0 0 240 300" width="260">
-            <path class="shirt" d="${SHIRT_PATH}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
-          </svg>
-          <img class="design-img" src="${d.image}" alt="${escapeHtml(d.title)}">
-        </div>
-        <div class="colors">
-          ${COLORS.map(col => `<div class="color-btn" style="background:${col.c}" data-color="${col.c}" title="${col.n}"></div>`).join('')}
-        </div>
-        <p class="desc">${escapeHtml(d.description || '')}</p>
-        <div class="reactions" data-id="${d.id}">
-          <button data-type="fire">🔥 <span>${reactions.fire}</span></button>
-          <button data-type="heart">❤️ <span>${reactions.heart}</span></button>
-          <button data-type="up">👍 <span>${reactions.up}</span></button>
-          <button data-type="down">👎 <span>${reactions.down}</span></button>
-        </div>
-        ${hasToken ? `
-        <div class="actions">
-          <button class="btn-edit" data-id="${d.id}">Edytuj</button>
-          <button class="btn-delete" data-id="${d.id}">Usuń</button>
-        </div>` : ''}
-      `;
-      gallery.appendChild(card);
-    });
-
-    document.querySelectorAll('.color-btn').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const path = btn.closest('.card').querySelector('.shirt');
-        path.setAttribute('fill', btn.dataset.color);
-      };
-    });
-
-    document.querySelectorAll('.tshirt-stage').forEach(stage => {
-      stage.onclick = () => openZoom(stage.dataset.id, stage.dataset.title, stage.dataset.image);
-    });
-
-    document.querySelectorAll('.reactions button').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.closest('.reactions').dataset.id;
-        const type = btn.dataset.type;
-        const key = 'react-' + id;
-        const r = JSON.parse(localStorage.getItem(key) || '{"fire":0,"heart":0,"up":0,"down":0}');
-        r[type]++;
-        localStorage.setItem(key, JSON.stringify(r));
-        btn.querySelector('span').textContent = r[type];
-      };
-    });
-
-    if (hasToken) {
-      document.querySelectorAll('.btn-edit').forEach(btn => {
-        btn.onclick = () => openEdit(btn.dataset.id);
-      });
-      document.querySelectorAll('.btn-delete').forEach(btn => {
-        btn.onclick = () => deleteDesign(btn.dataset.id);
-      });
-    }
+    allDesigns = await res.json();
+    renderFilters();
+    renderGallery(hasToken);
   } catch (e) {
-    gallery.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>Nie udało się wczytać wzorów</h2></div>';
+    document.getElementById('gallery').innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>Nie udało się wczytać wzorów</h2></div>';
+  }
+}
+
+function renderFilters() {
+  const cats = ['Wszystkie', ...new Set(allDesigns.map(d => d.category || 'Inne'))];
+  const filters = document.getElementById('filters');
+  filters.innerHTML = cats.map(c =>
+    `<button class="filter-btn ${c === currentFilter ? 'active' : ''}" data-cat="${c}">${c}</button>`
+  ).join('');
+  filters.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      currentFilter = btn.dataset.cat;
+      renderFilters();
+      renderGallery(!!localStorage.getItem('gh_token'));
+    };
+  });
+}
+
+function renderGallery(hasToken) {
+  const gallery = document.getElementById('gallery');
+  const filtered = currentFilter === 'Wszystkie'
+    ? allDesigns
+    : allDesigns.filter(d => (d.category || 'Inne') === currentFilter);
+
+  if (!filtered.length) {
+    gallery.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <h2>Brak wzorów</h2>
+        <p>${currentFilter === 'Wszystkie' ? 'Dodaj pierwszy wzór.' : 'Brak wzorów w tej kategorii.'}</p>
+      </div>`;
+    return;
+  }
+
+  gallery.innerHTML = '';
+  filtered.slice().reverse().forEach(d => {
+    const reactions = JSON.parse(localStorage.getItem('react-' + d.id) || '{"fire":0,"heart":0,"up":0,"down":0}');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3>${escapeHtml(d.title)}</h3>
+      <span class="category-badge">${escapeHtml(d.category || 'Inne')}</span>
+      <div class="tshirt-stage" data-id="${d.id}" data-title="${escapeHtml(d.title)}" data-image="${d.image}">
+        <svg viewBox="0 0 240 300" width="260">
+          <path class="shirt" d="${MODELS.classic}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+        </svg>
+        <img class="design-img" src="${d.image}" alt="${escapeHtml(d.title)}">
+      </div>
+      <div class="models">
+        ${Object.entries(MODEL_NAMES).map(([k,v]) => `<button class="model-btn ${k==='classic'?'active':''}" data-model="${k}">${v}</button>`).join('')}
+      </div>
+      <div class="colors">
+        ${COLORS.map(col => `<div class="color-btn" style="background:${col.c}" data-color="${col.c}" title="${col.n}"></div>`).join('')}
+      </div>
+      <p class="desc">${escapeHtml(d.description || '')}</p>
+      <div class="reactions" data-id="${d.id}">
+        <button data-type="fire">🔥 <span>${reactions.fire}</span></button>
+        <button data-type="heart">❤️ <span>${reactions.heart}</span></button>
+        <button data-type="up">👍 <span>${reactions.up}</span></button>
+        <button data-type="down">👎 <span>${reactions.down}</span></button>
+      </div>
+      ${hasToken ? `
+      <div class="actions">
+        <button class="btn-edit" data-id="${d.id}">Edytuj</button>
+        <button class="btn-delete" data-id="${d.id}">Usuń</button>
+      </div>` : ''}
+    `;
+    gallery.appendChild(card);
+  });
+
+  document.querySelectorAll('.model-btn').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.card');
+      card.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const path = card.querySelector('.shirt');
+      path.setAttribute('d', MODELS[btn.dataset.model]);
+    };
+  });
+
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const path = btn.closest('.card').querySelector('.shirt');
+      path.setAttribute('fill', btn.dataset.color);
+    };
+  });
+
+  document.querySelectorAll('.tshirt-stage').forEach(stage => {
+    stage.onclick = () => openZoom(stage.dataset.id, stage.dataset.title, stage.dataset.image);
+  });
+
+  document.querySelectorAll('.reactions button').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.closest('.reactions').dataset.id;
+      const type = btn.dataset.type;
+      const key = 'react-' + id;
+      const r = JSON.parse(localStorage.getItem(key) || '{"fire":0,"heart":0,"up":0,"down":0}');
+      r[type]++;
+      localStorage.setItem(key, JSON.stringify(r));
+      btn.querySelector('span').textContent = r[type];
+    };
+  });
+
+  if (hasToken) {
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+      btn.onclick = () => openEdit(btn.dataset.id);
+    });
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.onclick = () => deleteDesign(btn.dataset.id);
+    });
   }
 }
 
 function openZoom(id, title, image) {
   document.getElementById('zoomTitle').textContent = title;
   document.getElementById('zoomDesign').src = image;
+  const modelsDiv = document.getElementById('zoomModels');
+  modelsDiv.innerHTML = Object.entries(MODEL_NAMES).map(([k,v]) =>
+    `<button class="model-btn ${k==='classic'?'active':''}" data-model="${k}">${v}</button>`
+  ).join('');
+  modelsDiv.querySelectorAll('.model-btn').forEach(btn => {
+    btn.onclick = () => {
+      modelsDiv.querySelectorAll('.model-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('zoomShirt').setAttribute('d', MODELS[btn.dataset.model]);
+    };
+  });
+  document.getElementById('zoomShirt').setAttribute('d', MODELS.classic);
+
   const colorsDiv = document.getElementById('zoomColors');
   colorsDiv.innerHTML = COLORS.map(col =>
     `<div class="color-btn" style="background:${col.c}" data-color="${col.c}" title="${col.n}"></div>`
@@ -375,17 +483,14 @@ function openEdit(id) {
   currentEditId = id;
   document.getElementById('editFile').value = '';
   document.getElementById('editPreview').innerHTML = '';
-  fetch('designs.json?' + Date.now())
-    .then(r => r.json())
-    .then(designs => {
-      const d = designs.find(x => x.id === id);
-      if (!d) return;
-      currentEditImage = d.image;
-      document.getElementById('editTitle').value = d.title;
-      document.getElementById('editDesc').value = d.description || '';
-      document.getElementById('editPreview').innerHTML = `<img src="${d.image}" alt="aktualny">`;
-      document.getElementById('editModal').classList.add('show');
-    });
+  const d = allDesigns.find(x => x.id === id);
+  if (!d) return;
+  currentEditImage = d.image;
+  document.getElementById('editTitle').value = d.title;
+  document.getElementById('editCategory').value = d.category || 'Inne';
+  document.getElementById('editDesc').value = d.description || '';
+  document.getElementById('editPreview').innerHTML = `<img src="${d.image}" alt="aktualny">`;
+  document.getElementById('editModal').classList.add('show');
 }
 
 function closeEdit() {
@@ -408,13 +513,13 @@ async function saveEdit() {
   const token = localStorage.getItem('gh_token');
   if (!token || !currentEditId) return;
   const title = document.getElementById('editTitle').value.trim();
+  const category = document.getElementById('editCategory').value;
   const desc = document.getElementById('editDesc').value.trim();
   const file = document.getElementById('editFile').files[0];
   if (!title) return alert('Podaj tytuł');
 
   try {
     let imagePath = currentEditImage;
-
     if (file) {
       const ext = (file.name.split('.').pop() || 'png').toLowerCase();
       imagePath = `images/${currentEditId}.${ext}`;
@@ -430,6 +535,7 @@ async function saveEdit() {
     const idx = designs.findIndex(d => d.id === currentEditId);
     if (idx === -1) throw new Error('Nie znaleziono');
     designs[idx].title = title;
+    designs[idx].category = category;
     designs[idx].description = desc;
     designs[idx].image = imagePath;
 
@@ -477,7 +583,6 @@ async function deleteDesign(id) {
         }
       } catch (_) {}
     }
-
     load();
   } catch (e) {
     alert('Błąd: ' + e.message);
