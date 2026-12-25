@@ -2,85 +2,224 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<title>Wzory Koszulek</title>
+<title>Wzory Koszulek · Enigma</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 0 auto; padding: 20px; background: #f8fafc; }
-h1 { text-align: center; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
-.card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
-.tshirt-stage { position: relative; width: 240px; height: 270px; margin: 0 auto 12px; }
-.design-img { position: absolute; top: 70px; left: 75px; width: 90px; pointer-events: none; }
-.colors { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
-.color-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ddd; cursor: pointer; }
-.reactions { display: flex; gap: 12px; justify-content: center; margin-top: 10px; font-size: 1.2em; }
-.reactions button { background: none; border: none; cursor: pointer; font-size: 1.4em; }
-a { color: #2563eb; }
+:root {
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --accent: #6366f1;
+  --text: #1e293b;
+  --muted: #64748b;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+header {
+  background: white;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+header h1 { margin: 0 0 8px; font-size: 1.8rem; }
+header a {
+  display: inline-block;
+  margin-top: 12px;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform .15s, background .15s;
+}
+header a:hover { background: #4f46e5; transform: translateY(-1px); }
+.container { max-width: 1200px; margin: 0 auto; padding: 28px 16px; }
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 28px;
+}
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px 16px 16px;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,.08), 0 4px 6px -2px rgba(0,0,0,.04);
+  transition: transform .2s;
+}
+.card:hover { transform: translateY(-4px); }
+.card h3 { margin: 0 0 14px; text-align: center; font-size: 1.25rem; }
+.tshirt-stage {
+  position: relative;
+  width: 260px;
+  height: 300px;
+  margin: 0 auto 16px;
+}
+.tshirt-stage svg { display: block; filter: drop-shadow(0 8px 12px rgba(0,0,0,.12)); }
+.design-img {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.colors {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 12px 0 16px;
+  flex-wrap: wrap;
+}
+.color-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px #e2e8f0, 0 2px 4px rgba(0,0,0,.1);
+  cursor: pointer;
+  transition: transform .15s;
+}
+.color-btn:hover { transform: scale(1.15); }
+.desc {
+  text-align: center;
+  color: var(--muted);
+  font-size: .95rem;
+  min-height: 1.4em;
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+.reactions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+.reactions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background .15s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.reactions button:hover { background: #f1f5f9; }
+.reactions span { font-size: .95rem; color: var(--muted); font-weight: 600; }
+.empty {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--muted);
+}
+.empty h2 { color: var(--text); margin-bottom: 8px; }
 </style>
 </head>
 <body>
-<h1>Wzory Koszulek</h1>
-<p style="text-align:center"><a href="dodaj.html">+ Dodaj nowy wzór</a></p>
-<div id="gallery" class="gallery"></div>
+<header>
+  <h1>👕 Wzory Koszulek</h1>
+  <p style="margin:0;color:#64748b">Galeria wzorów Enigma</p>
+  <a href="dodaj.html">+ Dodaj nowy wzór</a>
+</header>
+
+<div class="container">
+  <div id="gallery" class="gallery"></div>
+</div>
 
 <script>
-const SHIRT_PATH = "M70,15 L100,28 Q120,38 140,28 L170,15 L220,50 L200,95 L175,85 L175,255 L65,255 L65,85 L40,95 L20,50 Z";
+const SHIRT_PATH = "M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z";
 
 async function load() {
-  const res = await fetch('designs.json?' + Date.now());
-  const designs = await res.json();
   const gallery = document.getElementById('gallery');
-  gallery.innerHTML = '';
+  try {
+    const res = await fetch('designs.json?' + Date.now());
+    if (!res.ok) throw new Error();
+    const designs = await res.json();
 
-  designs.reverse().forEach(d => {
-    const reactions = JSON.parse(localStorage.getItem('react-' + d.id) || '{"fire":0,"heart":0,"up":0,"down":0}');
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <h3 style="margin:0 0 8px;text-align:center">${d.title}</h3>
-      <div class="tshirt-stage">
-        <svg viewBox="0 0 240 270" width="240">
-          <path class="shirt" d="${SHIRT_PATH}" fill="#1f2937"/>
-        </svg>
-        <img class="design-img" src="${d.image}" alt="${d.title}">
-      </div>
-      <div class="colors">
-        <div class="color-btn" style="background:#fff" data-color="#ffffff"></div>
-        <div class="color-btn" style="background:#1f2937" data-color="#1f2937"></div>
-        <div class="color-btn" style="background:#1d4ed8" data-color="#1d4ed8"></div>
-        <div class="color-btn" style="background:#dc2626" data-color="#dc2626"></div>
-        <div class="color-btn" style="background:#16a34a" data-color="#16a34a"></div>
-      </div>
-      <p style="text-align:center;color:#555;font-size:0.95em">${d.description || ''}</p>
-      <div class="reactions" data-id="${d.id}">
-        <button data-type="fire">🔥 <span>${reactions.fire}</span></button>
-        <button data-type="heart">❤️ <span>${reactions.heart}</span></button>
-        <button data-type="up">👍 <span>${reactions.up}</span></button>
-        <button data-type="down">👎 <span>${reactions.down}</span></button>
-      </div>
-    `;
-    gallery.appendChild(card);
-  });
+    if (!designs.length) {
+      gallery.innerHTML = `
+        <div class="empty" style="grid-column:1/-1">
+          <h2>Brak wzorów</h2>
+          <p>Dodaj pierwszy wzór klikając przycisk na górze.</p>
+        </div>`;
+      return;
+    }
 
-  document.querySelectorAll('.color-btn').forEach(btn => {
-    btn.onclick = () => {
-      const path = btn.closest('.card').querySelector('.shirt');
-      path.setAttribute('fill', btn.dataset.color);
-    };
-  });
+    gallery.innerHTML = '';
+    designs.slice().reverse().forEach(d => {
+      const reactions = JSON.parse(localStorage.getItem('react-' + d.id) || '{"fire":0,"heart":0,"up":0,"down":0}');
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>${escapeHtml(d.title)}</h3>
+        <div class="tshirt-stage">
+          <svg viewBox="0 0 240 300" width="260">
+            <path class="shirt" d="${SHIRT_PATH}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+          </svg>
+          <img class="design-img" src="${d.image}" alt="${escapeHtml(d.title)}">
+        </div>
+        <div class="colors">
+          <div class="color-btn" style="background:#ffffff" data-color="#ffffff" title="Biała"></div>
+          <div class="color-btn" style="background:#1e293b" data-color="#1e293b" title="Czarna"></div>
+          <div class="color-btn" style="background:#3b82f6" data-color="#3b82f6" title="Niebieska"></div>
+          <div class="color-btn" style="background:#ef4444" data-color="#ef4444" title="Czerwona"></div>
+          <div class="color-btn" style="background:#22c55e" data-color="#22c55e" title="Zielona"></div>
+          <div class="color-btn" style="background:#f59e0b" data-color="#f59e0b" title="Żółta"></div>
+          <div class="color-btn" style="background:#a855f7" data-color="#a855f7" title="Fioletowa"></div>
+          <div class="color-btn" style="background:#ec4899" data-color="#ec4899" title="Różowa"></div>
+        </div>
+        <p class="desc">${escapeHtml(d.description || '')}</p>
+        <div class="reactions" data-id="${d.id}">
+          <button data-type="fire">🔥 <span>${reactions.fire}</span></button>
+          <button data-type="heart">❤️ <span>${reactions.heart}</span></button>
+          <button data-type="up">👍 <span>${reactions.up}</span></button>
+          <button data-type="down">👎 <span>${reactions.down}</span></button>
+        </div>
+      `;
+      gallery.appendChild(card);
+    });
 
-  document.querySelectorAll('.reactions button').forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.closest('.reactions').dataset.id;
-      const type = btn.dataset.type;
-      const key = 'react-' + id;
-      const r = JSON.parse(localStorage.getItem(key) || '{"fire":0,"heart":0,"up":0,"down":0}');
-      r[type]++;
-      localStorage.setItem(key, JSON.stringify(r));
-      btn.querySelector('span').textContent = r[type];
-    };
-  });
+    document.querySelectorAll('.color-btn').forEach(btn => {
+      btn.onclick = () => {
+        const path = btn.closest('.card').querySelector('.shirt');
+        path.setAttribute('fill', btn.dataset.color);
+      };
+    });
+
+    document.querySelectorAll('.reactions button').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.closest('.reactions').dataset.id;
+        const type = btn.dataset.type;
+        const key = 'react-' + id;
+        const r = JSON.parse(localStorage.getItem(key) || '{"fire":0,"heart":0,"up":0,"down":0}');
+        r[type]++;
+        localStorage.setItem(key, JSON.stringify(r));
+        btn.querySelector('span').textContent = r[type];
+      };
+    });
+  } catch (e) {
+    gallery.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>Nie udało się wczytać wzorów</h2></div>';
+  }
 }
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
+}
+
 load();
 </script>
 </body>
