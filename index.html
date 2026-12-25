@@ -11,6 +11,7 @@
   --accent: #6366f1;
   --text: #1e293b;
   --muted: #64748b;
+  --danger: #ef4444;
 }
 * { box-sizing: border-box; }
 body {
@@ -51,6 +52,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   padding: 20px 16px 16px;
   box-shadow: 0 10px 25px -5px rgba(0,0,0,.08), 0 4px 6px -2px rgba(0,0,0,.04);
   transition: transform .2s;
+  position: relative;
 }
 .card:hover { transform: translateY(-4px); }
 .card h3 { margin: 0 0 14px; text-align: center; font-size: 1.25rem; }
@@ -117,12 +119,59 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 }
 .reactions button:hover { background: #f1f5f9; }
 .reactions span { font-size: .95rem; color: var(--muted); font-weight: 600; }
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.actions button {
+  padding: 6px 12px;
+  font-size: .85rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-edit { background: #e0e7ff; color: #3730a3; }
+.btn-delete { background: #fee2e2; color: #991b1b; }
 .empty {
   text-align: center;
   padding: 80px 20px;
   color: var(--muted);
 }
 .empty h2 { color: var(--text); margin-bottom: 8px; }
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+.modal.show { display: flex; }
+.modal-box {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+}
+.modal-box h3 { margin: 0 0 16px; }
+.modal-box input, .modal-box textarea {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+.modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-save { background: var(--accent); color: white; }
+.btn-cancel { background: #f1f5f9; }
 </style>
 </head>
 <body>
@@ -136,11 +185,26 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   <div id="gallery" class="gallery"></div>
 </div>
 
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <h3>Edytuj wzór</h3>
+    <input id="editTitle" placeholder="Tytuł">
+    <textarea id="editDesc" rows="3" placeholder="Opis"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEdit()">Anuluj</button>
+      <button class="btn-save" onclick="saveEdit()">Zapisz</button>
+    </div>
+  </div>
+</div>
+
 <script>
+const REPO = 'Woland-IT/enigma';
 const SHIRT_PATH = "M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z";
+let currentEditId = null;
 
 async function load() {
   const gallery = document.getElementById('gallery');
+  const hasToken = !!localStorage.getItem('gh_token');
   try {
     const res = await fetch('designs.json?' + Date.now());
     if (!res.ok) throw new Error();
@@ -185,6 +249,11 @@ async function load() {
           <button data-type="up">👍 <span>${reactions.up}</span></button>
           <button data-type="down">👎 <span>${reactions.down}</span></button>
         </div>
+        ${hasToken ? `
+        <div class="actions">
+          <button class="btn-edit" data-id="${d.id}">Edytuj</button>
+          <button class="btn-delete" data-id="${d.id}">Usuń</button>
+        </div>` : ''}
       `;
       gallery.appendChild(card);
     });
@@ -207,9 +276,123 @@ async function load() {
         btn.querySelector('span').textContent = r[type];
       };
     });
+
+    if (hasToken) {
+      document.querySelectorAll('.btn-edit').forEach(btn => {
+        btn.onclick = () => openEdit(btn.dataset.id);
+      });
+      document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.onclick = () => deleteDesign(btn.dataset.id);
+      });
+    }
   } catch (e) {
     gallery.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>Nie udało się wczytać wzorów</h2></div>';
   }
+}
+
+function openEdit(id) {
+  currentEditId = id;
+  fetch('designs.json?' + Date.now())
+    .then(r => r.json())
+    .then(designs => {
+      const d = designs.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('editTitle').value = d.title;
+      document.getElementById('editDesc').value = d.description || '';
+      document.getElementById('editModal').classList.add('show');
+    });
+}
+
+function closeEdit() {
+  document.getElementById('editModal').classList.remove('show');
+  currentEditId = null;
+}
+
+async function saveEdit() {
+  const token = localStorage.getItem('gh_token');
+  if (!token || !currentEditId) return;
+  const title = document.getElementById('editTitle').value.trim();
+  const desc = document.getElementById('editDesc').value.trim();
+  if (!title) return alert('Podaj tytuł');
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/designs.json`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const file = await res.json();
+    let designs = JSON.parse(atob(file.content));
+    const idx = designs.findIndex(d => d.id === currentEditId);
+    if (idx === -1) throw new Error('Nie znaleziono');
+    designs[idx].title = title;
+    designs[idx].description = desc;
+
+    const newContent = btoa(unescape(encodeURIComponent(JSON.stringify(designs, null, 2))));
+    await githubPut(token, 'designs.json', newContent, `Edycja: ${title}`, file.sha);
+    closeEdit();
+    load();
+  } catch (e) {
+    alert('Błąd: ' + e.message);
+  }
+}
+
+async function deleteDesign(id) {
+  if (!confirm('Na pewno usunąć ten wzór?')) return;
+  const token = localStorage.getItem('gh_token');
+  if (!token) return;
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/designs.json`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const file = await res.json();
+    let designs = JSON.parse(atob(file.content));
+    const design = designs.find(d => d.id === id);
+    designs = designs.filter(d => d.id !== id);
+
+    const newContent = btoa(unescape(encodeURIComponent(JSON.stringify(designs, null, 2))));
+    await githubPut(token, 'designs.json', newContent, `Usunięto: ${design?.title || id}`, file.sha);
+
+    if (design?.image) {
+      try {
+        const imgRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${design.image}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (imgRes.ok) {
+          const imgFile = await imgRes.json();
+          await fetch(`https://api.github.com/repos/${REPO}/contents/${design.image}`, {
+            method: 'DELETE',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: `Usunięto plik: ${design.title}`, sha: imgFile.sha })
+          });
+        }
+      } catch (_) {}
+    }
+
+    load();
+  } catch (e) {
+    alert('Błąd: ' + e.message);
+  }
+}
+
+async function githubPut(token, path, contentBase64, message, sha) {
+  const body = { message, content: contentBase64 };
+  if (sha) body.sha = sha;
+  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'GitHub API error');
+  }
+  return res.json();
 }
 
 function escapeHtml(str) {
