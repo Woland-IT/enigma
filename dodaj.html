@@ -38,11 +38,11 @@ textarea { resize: vertical; min-height: 80px; }
 }
 .file-box:hover, .file-box.drag { border-color: var(--accent); }
 .file-box input { display: none; }
-#preview {
+#preview, #previewBack {
   margin-top: 16px;
   text-align: center;
 }
-#preview img {
+#preview img, #previewBack img {
   max-width: 180px;
   max-height: 180px;
   border-radius: 8px;
@@ -72,6 +72,9 @@ button:disabled { background: #94a3b8; cursor: not-allowed; }
   text-align: center;
 }
 .back { display: block; text-align: center; margin-top: 24px; color: var(--accent); text-decoration: none; }
+@media (max-width: 480px) {
+  body { margin: 16px auto; }
+}
 </style>
 </head>
 <body>
@@ -95,14 +98,30 @@ button:disabled { background: #94a3b8; cursor: not-allowed; }
   <option value="Kosmos">Kosmos</option>
 </select>
 
+<label>Domyślny model koszulki</label>
+<select id="defaultModel">
+  <option value="classic">Klasyczna</option>
+  <option value="longsleeve">Długi rękaw</option>
+  <option value="tank">Tank</option>
+  <option value="hoodie">Bluza</option>
+  <option value="kids">Dziecięca</option>
+</select>
+
 <label>Opis (opcjonalnie)</label>
 <textarea id="desc" placeholder="Krótki opis wzoru..."></textarea>
 
-<label>Obrazek</label>
+<label>Obrazek – przód</label>
 <div class="file-box" id="fileBox">
   <input type="file" id="file" accept="image/*">
   <div id="fileText">Kliknij lub upuść obrazek (PNG/JPG)</div>
   <div id="preview"></div>
+</div>
+
+<label>Obrazek – tył (opcjonalnie)</label>
+<div class="file-box" id="fileBoxBack">
+  <input type="file" id="fileBack" accept="image/*">
+  <div id="fileTextBack">Kliknij lub upuść obrazek na tył</div>
+  <div id="previewBack"></div>
 </div>
 
 <button id="btn" onclick="upload()">Wrzuć wzór</button>
@@ -117,11 +136,17 @@ const fileInput = document.getElementById('file');
 const fileBox = document.getElementById('fileBox');
 const preview = document.getElementById('preview');
 const fileText = document.getElementById('fileText');
+const fileInputBack = document.getElementById('fileBack');
+const fileBoxBack = document.getElementById('fileBoxBack');
+const previewBack = document.getElementById('previewBack');
+const fileTextBack = document.getElementById('fileTextBack');
 
 tokenInput.value = localStorage.getItem('gh_token') || '';
 
 fileBox.onclick = () => fileInput.click();
-fileInput.onchange = () => showPreview(fileInput.files[0]);
+fileInput.onchange = () => showPreview(fileInput.files[0], preview, fileText);
+fileBoxBack.onclick = () => fileInputBack.click();
+fileInputBack.onchange = () => showPreview(fileInputBack.files[0], previewBack, fileTextBack);
 
 fileBox.ondragover = (e) => { e.preventDefault(); fileBox.classList.add('drag'); };
 fileBox.ondragleave = () => fileBox.classList.remove('drag');
@@ -130,16 +155,26 @@ fileBox.ondrop = (e) => {
   fileBox.classList.remove('drag');
   if (e.dataTransfer.files[0]) {
     fileInput.files = e.dataTransfer.files;
-    showPreview(e.dataTransfer.files[0]);
+    showPreview(e.dataTransfer.files[0], preview, fileText);
+  }
+};
+fileBoxBack.ondragover = (e) => { e.preventDefault(); fileBoxBack.classList.add('drag'); };
+fileBoxBack.ondragleave = () => fileBoxBack.classList.remove('drag');
+fileBoxBack.ondrop = (e) => {
+  e.preventDefault();
+  fileBoxBack.classList.remove('drag');
+  if (e.dataTransfer.files[0]) {
+    fileInputBack.files = e.dataTransfer.files;
+    showPreview(e.dataTransfer.files[0], previewBack, fileTextBack);
   }
 };
 
-function showPreview(file) {
+function showPreview(file, previewEl, textEl) {
   if (!file) return;
-  fileText.textContent = file.name;
+  textEl.textContent = file.name;
   const reader = new FileReader();
   reader.onload = () => {
-    preview.innerHTML = `<img src="${reader.result}" alt="Podgląd">`;
+    previewEl.innerHTML = `<img src="${reader.result}" alt="Podgląd">`;
   };
   reader.readAsDataURL(file);
 }
@@ -148,18 +183,19 @@ async function upload() {
   const token = tokenInput.value.trim();
   const title = document.getElementById('title').value.trim();
   const category = document.getElementById('category').value;
+  const defaultModel = document.getElementById('defaultModel').value;
   const desc = document.getElementById('desc').value.trim();
   const file = fileInput.files[0];
-  const status = document.getElementById('status');
+  const fileBack = fileInputBack.files[0];
   const btn = document.getElementById('btn');
 
   if (!token) return showStatus('Wklej token GitHuba', 'error');
   if (!title) return showStatus('Podaj tytuł', 'error');
-  if (!file) return showStatus('Wybierz obrazek', 'error');
+  if (!file) return showStatus('Wybierz obrazek na przód', 'error');
 
   localStorage.setItem('gh_token', token);
   btn.disabled = true;
-  showStatus('Wysyłam obrazek...', 'info');
+  showStatus('Wysyłam obrazki...', 'info');
 
   try {
     const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36);
@@ -168,6 +204,14 @@ async function upload() {
 
     const base64 = await fileToBase64(file);
     await githubPut(token, imagePath, base64.split(',')[1], `Dodano wzór: ${title}`);
+
+    let backImagePath = null;
+    if (fileBack) {
+      const extB = (fileBack.name.split('.').pop() || 'png').toLowerCase();
+      backImagePath = `images/${id}-back.${extB}`;
+      const base64B = await fileToBase64(fileBack);
+      await githubPut(token, backImagePath, base64B.split(',')[1], `Dodano tył: ${title}`);
+    }
 
     showStatus('Aktualizuję listę...', 'info');
 
@@ -183,8 +227,10 @@ async function upload() {
       id,
       title,
       category,
+      defaultModel,
       description: desc,
       image: imagePath,
+      backImage: backImagePath || null,
       date: new Date().toISOString().slice(0, 10)
     });
 
