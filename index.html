@@ -11,6 +11,17 @@
   --accent: #6366f1;
   --text: #1e293b;
   --muted: #64748b;
+  --border: #e2e8f0;
+  --input-bg: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --accent: #818cf8;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --input-bg: #1e293b;
 }
 * { box-sizing: border-box; }
 body {
@@ -19,12 +30,14 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  transition: background .2s, color .2s;
 }
 header {
-  background: white;
+  background: var(--card);
   padding: 24px 20px;
   text-align: center;
   box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  position: relative;
 }
 header h1 { margin: 0 0 8px; font-size: 1.8rem; }
 header a {
@@ -39,10 +52,22 @@ header a {
   transition: transform .15s, background .15s;
 }
 header a:hover { background: #4f46e5; transform: translateY(-1px); }
+.theme-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--border);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
 .toolbar {
-  background: white;
+  background: var(--card);
   padding: 12px 16px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -51,25 +76,28 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 }
 .toolbar input, .toolbar select {
   padding: 8px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   font-size: .95rem;
+  background: var(--input-bg);
+  color: var(--text);
 }
-.toolbar input { min-width: 200px; }
+.toolbar input { min-width: 180px; }
 .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
   padding: 12px 16px;
-  background: white;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
 }
 .filter-btn {
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
   cursor: pointer;
   font-size: .9rem;
   font-weight: 500;
@@ -78,19 +106,19 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 .container { max-width: 1200px; margin: 0 auto; padding: 28px 16px; }
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
 }
 .card {
   background: var(--card);
   border-radius: 20px;
-  padding: 20px 16px 16px;
+  padding: 16px;
   box-shadow: 0 10px 25px -5px rgba(0,0,0,.08), 0 4px 6px -2px rgba(0,0,0,.04);
   transition: transform .2s;
   position: relative;
 }
 .card:hover { transform: translateY(-4px); }
-.card h3 { margin: 0 0 6px; text-align: center; font-size: 1.25rem; }
+.card h3 { margin: 0 0 6px; text-align: center; font-size: 1.15rem; }
 .category-badge {
   display: block;
   text-align: center;
@@ -103,12 +131,13 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 }
 .tshirt-stage {
   position: relative;
-  width: 260px;
+  width: 100%;
+  max-width: 260px;
   height: 300px;
   margin: 0 auto 12px;
   cursor: zoom-in;
 }
-.tshirt-stage svg { display: block; filter: drop-shadow(0 8px 12px rgba(0,0,0,.12)); }
+.tshirt-stage svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 12px rgba(0,0,0,.12)); }
 .design-img {
   position: absolute;
   top: 78px;
@@ -121,7 +150,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 }
 .models, .colors, .side-toggle {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
   margin: 8px 0;
   flex-wrap: wrap;
@@ -130,18 +159,20 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   padding: 4px 10px;
   font-size: .75rem;
   border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
   cursor: pointer;
 }
 .model-btn.active, .side-btn.active { background: #e0e7ff; border-color: var(--accent); color: #3730a3; font-weight: 600; }
+[data-theme="dark"] .model-btn.active, [data-theme="dark"] .side-btn.active { background: #312e81; color: #c7d2fe; }
 .color-btn {
   width: 28px;
   height: 28px;
   padding: 0;
   border-radius: 50%;
   border: 3px solid white;
-  box-shadow: 0 0 0 1px #e2e8f0;
+  box-shadow: 0 0 0 1px var(--border);
 }
 .desc {
   text-align: center;
@@ -153,24 +184,25 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 }
 .reactions {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   justify-content: center;
   padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--border);
 }
 .reactions button {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   padding: 4px 8px;
   border-radius: 8px;
   transition: background .15s;
   display: flex;
   align-items: center;
   gap: 4px;
+  color: var(--text);
 }
-.reactions button:hover { background: #f1f5f9; }
+.reactions button:hover { background: var(--border); }
 .reactions span { font-size: .95rem; color: var(--muted); font-weight: 600; }
 .actions {
   display: flex;
@@ -206,7 +238,8 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 }
 .modal.show { display: flex; }
 .modal-box {
-  background: white;
+  background: var(--card);
+  color: var(--text);
   border-radius: 16px;
   padding: 24px;
   width: 100%;
@@ -219,28 +252,33 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   width: 100%;
   padding: 10px;
   margin: 6px 0 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 1rem;
+  background: var(--input-bg);
+  color: var(--text);
 }
 .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
 .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .btn-save { background: var(--accent); color: white; }
-.btn-cancel { background: #f1f5f9; }
+.btn-cancel { background: var(--border); color: var(--text); }
 #editPreview { text-align: center; margin: 8px 0; }
 #editPreview img { max-width: 140px; max-height: 140px; border-radius: 8px; background: repeating-conic-gradient(#eee 0% 25%, white 0% 50%) 50% / 16px 16px; }
 .zoom-modal .modal-box {
   max-width: 560px;
   text-align: center;
   padding: 16px;
+  position: relative;
 }
 .zoom-stage {
   position: relative;
-  width: 400px;
+  width: 100%;
+  max-width: 400px;
   height: 460px;
   margin: 0 auto;
+  pointer-events: none;
 }
-.zoom-stage svg { display: block; filter: drop-shadow(0 12px 20px rgba(0,0,0,.15)); }
+.zoom-stage svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 20px rgba(0,0,0,.15)); }
 .zoom-design {
   position: absolute;
   top: 120px;
@@ -252,43 +290,57 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   pointer-events: none;
   transition: width .1s, height .1s, top .1s;
 }
-.zoom-modal .modal-box {
-  position: relative;
-}
 .zoom-close {
   position: absolute;
   top: 10px;
   right: 12px;
-  background: #f1f5f9;
+  background: var(--border);
   border: none;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   font-size: 1.6rem;
   cursor: pointer;
-  color: #475569;
+  color: var(--text);
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.zoom-close:hover { background: #e2e8f0; }
-.zoom-stage { pointer-events: none; }
-.zoom-stage svg, .zoom-stage img { pointer-events: none; }
+.zoom-close:hover { background: #cbd5e1; }
 .size-slider {
   margin: 12px 0;
   display: flex;
   align-items: center;
   gap: 10px;
   justify-content: center;
+  flex-wrap: wrap;
 }
-.size-slider input { width: 180px; }
+.size-slider input { width: 160px; }
+.download-btn {
+  margin-top: 8px;
+  padding: 8px 16px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .gallery { grid-template-columns: 1fr; }
+  header h1 { font-size: 1.4rem; }
+  .theme-toggle { top: 12px; right: 12px; }
+  .toolbar input { min-width: 140px; }
+  .zoom-stage { height: 380px; }
+}
 </style>
 </head>
 <body>
 <header>
+  <button class="theme-toggle" id="themeToggle" title="Zmień motyw">🌙</button>
   <h1>👕 Wzory Koszulek</h1>
-  <p style="margin:0;color:#64748b">Galeria wzorów Enigma</p>
+  <p style="margin:0;color:var(--muted)">Galeria wzorów Enigma</p>
   <a href="dodaj.html">+ Dodaj nowy wzór</a>
 </header>
 
@@ -320,10 +372,20 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
       <option value="Jedzenie">Jedzenie</option>
       <option value="Kosmos">Kosmos</option>
     </select>
+    <select id="editModel">
+      <option value="classic">Klasyczna</option>
+      <option value="longsleeve">Długi rękaw</option>
+      <option value="tank">Tank</option>
+      <option value="hoodie">Bluza</option>
+      <option value="kids">Dziecięca</option>
+    </select>
     <textarea id="editDesc" rows="3" placeholder="Opis"></textarea>
-    <label style="font-weight:600;font-size:.9rem">Podmień obrazek (opcjonalnie)</label>
+    <label style="font-weight:600;font-size:.9rem">Podmień obrazek przodu (opcjonalnie)</label>
     <input type="file" id="editFile" accept="image/*" style="margin-top:6px">
     <div id="editPreview"></div>
+    <label style="font-weight:600;font-size:.9rem">Podmień / dodaj obrazek tyłu (opcjonalnie)</label>
+    <input type="file" id="editFileBack" accept="image/*" style="margin-top:6px">
+    <div id="editPreviewBack"></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeEdit()">Anuluj</button>
       <button class="btn-save" onclick="saveEdit()">Zapisz</button>
@@ -335,7 +397,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   <div class="modal-box">
     <button class="zoom-close" onclick="closeZoom()">&times;</button>
     <h3 id="zoomTitle" style="margin-top:0"></h3>
-    <div class="zoom-stage">
+    <div class="zoom-stage" id="zoomStage">
       <svg viewBox="0 0 240 300" width="400">
         <path id="zoomShirt" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
       </svg>
@@ -348,6 +410,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
       <span>Rozmiar wzoru</span>
       <input type="range" id="zoomSize" min="60" max="220" value="155">
     </div>
+    <button class="download-btn" onclick="downloadPreview()">Pobierz jako obrazek</button>
   </div>
 </div>
 
@@ -392,6 +455,18 @@ let currentSort = 'newest';
 let allDesigns = [];
 let currentEditId = null;
 let currentEditImage = null;
+let currentEditBack = null;
+let currentZoom = { image: '', backImage: null };
+
+// Theme
+const themeToggle = document.getElementById('themeToggle');
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('theme', theme);
+}
+themeToggle.onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+setTheme(localStorage.getItem('theme') || 'light');
 
 async function load() {
   const hasToken = !!localStorage.getItem('gh_token');
@@ -463,14 +538,15 @@ function renderGallery(hasToken) {
   gallery.innerHTML = '';
   filtered.forEach(d => {
     const reactions = JSON.parse(localStorage.getItem('react-' + d.id) || '{"fire":0,"heart":0,"up":0,"down":0}');
+    const model = d.defaultModel || 'classic';
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
       <h3>${escapeHtml(d.title)}</h3>
       <span class="category-badge">${escapeHtml(d.category || 'Inne')}</span>
-      <div class="tshirt-stage" data-id="${d.id}" data-title="${escapeHtml(d.title)}" data-image="${d.image}">
+      <div class="tshirt-stage" data-id="${d.id}" data-title="${escapeHtml(d.title)}" data-image="${d.image}" data-back="${d.backImage || ''}">
         <svg viewBox="0 0 240 300" width="260">
-          <path class="shirt" d="${MODELS.classic.front}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+          <path class="shirt" d="${MODELS[model].front}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
         </svg>
         <img class="design-img" src="${d.image}" alt="${escapeHtml(d.title)}">
       </div>
@@ -479,7 +555,7 @@ function renderGallery(hasToken) {
         <button class="side-btn" data-side="back">Tył</button>
       </div>
       <div class="models">
-        ${Object.entries(MODEL_NAMES).map(([k,v]) => `<button class="model-btn ${k==='classic'?'active':''}" data-model="${k}">${v}</button>`).join('')}
+        ${Object.entries(MODEL_NAMES).map(([k,v]) => `<button class="model-btn ${k===model?'active':''}" data-model="${k}">${v}</button>`).join('')}
       </div>
       <div class="colors">
         ${COLORS.map(col => `<div class="color-btn" style="background:${col.c}" data-color="${col.c}" title="${col.n}"></div>`).join('')}
@@ -510,7 +586,15 @@ function renderGallery(hasToken) {
       const path = card.querySelector('.shirt');
       path.setAttribute('d', MODELS[model][btn.dataset.side]);
       const img = card.querySelector('.design-img');
-      img.style.display = btn.dataset.side === 'back' ? 'none' : 'block';
+      const stage = card.querySelector('.tshirt-stage');
+      const backSrc = stage.dataset.back;
+      if (btn.dataset.side === 'back') {
+        img.src = backSrc || '';
+        img.style.display = backSrc ? 'block' : 'none';
+      } else {
+        img.src = stage.dataset.image;
+        img.style.display = 'block';
+      }
     };
   });
 
@@ -535,7 +619,7 @@ function renderGallery(hasToken) {
   });
 
   document.querySelectorAll('.tshirt-stage').forEach(stage => {
-    stage.onclick = () => openZoom(stage.dataset.id, stage.dataset.title, stage.dataset.image);
+    stage.onclick = () => openZoom(stage.dataset.id, stage.dataset.title, stage.dataset.image, stage.dataset.back);
   });
 
   document.querySelectorAll('.reactions button').forEach(btn => {
@@ -560,7 +644,8 @@ function renderGallery(hasToken) {
   }
 }
 
-function openZoom(id, title, image) {
+function openZoom(id, title, image, backImage) {
+  currentZoom = { image, backImage: backImage || null };
   const modal = document.getElementById('zoomModal');
   modal.classList.add('show');
   modal.onclick = (e) => { if (e.target === modal) closeZoom(); };
@@ -579,7 +664,14 @@ function openZoom(id, title, image) {
       btn.classList.add('active');
       const model = document.querySelector('#zoomModels .model-btn.active')?.dataset.model || 'classic';
       document.getElementById('zoomShirt').setAttribute('d', MODELS[model][btn.dataset.side]);
-      document.getElementById('zoomDesign').style.display = btn.dataset.side === 'back' ? 'none' : 'block';
+      const img = document.getElementById('zoomDesign');
+      if (btn.dataset.side === 'back') {
+        img.src = currentZoom.backImage || '';
+        img.style.display = currentZoom.backImage ? 'block' : 'none';
+      } else {
+        img.src = currentZoom.image;
+        img.style.display = 'block';
+      }
     };
   });
 
@@ -622,17 +714,71 @@ function closeZoom() {
   document.getElementById('zoomModal').classList.remove('show');
 }
 
+async function downloadPreview() {
+  const stage = document.getElementById('zoomStage');
+  const canvas = document.createElement('canvas');
+  const scale = 2;
+  canvas.width = stage.offsetWidth * scale;
+  canvas.height = stage.offsetHeight * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, stage.offsetWidth, stage.offsetHeight);
+
+  const svg = stage.querySelector('svg');
+  const svgData = new XMLSerializer().serializeToString(svg);
+  const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, stage.offsetWidth, stage.offsetHeight);
+    URL.revokeObjectURL(url);
+    const design = stage.querySelector('#zoomDesign');
+    if (design.style.display !== 'none' && design.src) {
+      const dImg = new Image();
+      dImg.crossOrigin = 'anonymous';
+      dImg.onload = () => {
+        const w = design.offsetWidth;
+        const h = design.offsetHeight;
+        const left = (stage.offsetWidth - w) / 2;
+        const top = parseFloat(design.style.top) || 120;
+        ctx.drawImage(dImg, left, top, w, h);
+        triggerDownload(canvas);
+      };
+      dImg.onerror = () => triggerDownload(canvas);
+      dImg.src = design.src;
+    } else {
+      triggerDownload(canvas);
+    }
+  };
+  img.src = url;
+}
+
+function triggerDownload(canvas) {
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'koszulka.png';
+  a.click();
+}
+
 function openEdit(id) {
   currentEditId = id;
   document.getElementById('editFile').value = '';
+  document.getElementById('editFileBack').value = '';
   document.getElementById('editPreview').innerHTML = '';
+  document.getElementById('editPreviewBack').innerHTML = '';
   const d = allDesigns.find(x => x.id === id);
   if (!d) return;
   currentEditImage = d.image;
+  currentEditBack = d.backImage || null;
   document.getElementById('editTitle').value = d.title;
   document.getElementById('editCategory').value = d.category || 'Inne';
+  document.getElementById('editModel').value = d.defaultModel || 'classic';
   document.getElementById('editDesc').value = d.description || '';
-  document.getElementById('editPreview').innerHTML = `<img src="${d.image}" alt="aktualny">`;
+  document.getElementById('editPreview').innerHTML = `<img src="${d.image}" alt="przód">`;
+  if (d.backImage) {
+    document.getElementById('editPreviewBack').innerHTML = `<img src="${d.backImage}" alt="tył">`;
+  }
   document.getElementById('editModal').classList.add('show');
 }
 
@@ -640,6 +786,7 @@ function closeEdit() {
   document.getElementById('editModal').classList.remove('show');
   currentEditId = null;
   currentEditImage = null;
+  currentEditBack = null;
 }
 
 document.getElementById('editFile').onchange = function() {
@@ -648,6 +795,15 @@ document.getElementById('editFile').onchange = function() {
   const reader = new FileReader();
   reader.onload = () => {
     document.getElementById('editPreview').innerHTML = `<img src="${reader.result}" alt="nowy">`;
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById('editFileBack').onchange = function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('editPreviewBack').innerHTML = `<img src="${reader.result}" alt="nowy tył">`;
   };
   reader.readAsDataURL(file);
 };
@@ -667,8 +823,10 @@ async function saveEdit() {
   if (!token || !currentEditId) return;
   const title = document.getElementById('editTitle').value.trim();
   const category = document.getElementById('editCategory').value;
+  const defaultModel = document.getElementById('editModel').value;
   const desc = document.getElementById('editDesc').value.trim();
   const file = document.getElementById('editFile').files[0];
+  const fileBack = document.getElementById('editFileBack').files[0];
   if (!title) return alert('Podaj tytuł');
 
   try {
@@ -678,6 +836,13 @@ async function saveEdit() {
       imagePath = `images/${currentEditId}.${ext}`;
       const base64 = await fileToBase64(file);
       await githubPut(token, imagePath, base64.split(',')[1], `Podmiana obrazka: ${title}`);
+    }
+    let backPath = currentEditBack;
+    if (fileBack) {
+      const ext = (fileBack.name.split('.').pop() || 'png').toLowerCase();
+      backPath = `images/${currentEditId}-back.${ext}`;
+      const base64 = await fileToBase64(fileBack);
+      await githubPut(token, backPath, base64.split(',')[1], `Podmiana tyłu: ${title}`);
     }
 
     const res = await fetch(`https://api.github.com/repos/${REPO}/contents/designs.json`, {
@@ -689,8 +854,10 @@ async function saveEdit() {
     if (idx === -1) throw new Error('Nie znaleziono');
     designs[idx].title = title;
     designs[idx].category = category;
+    designs[idx].defaultModel = defaultModel;
     designs[idx].description = desc;
     designs[idx].image = imagePath;
+    designs[idx].backImage = backPath || null;
 
     const newContent = btoa(unescape(encodeURIComponent(JSON.stringify(designs, null, 2))));
     await githubPut(token, 'designs.json', newContent, `Edycja: ${title}`, designsFile.sha);
@@ -718,20 +885,20 @@ async function deleteDesign(id) {
     const newContent = btoa(unescape(encodeURIComponent(JSON.stringify(designs, null, 2))));
     await githubPut(token, 'designs.json', newContent, `Usunięto: ${design?.title || id}`, file.sha);
 
-    if (design?.image) {
+    for (const imgPath of [design?.image, design?.backImage].filter(Boolean)) {
       try {
-        const imgRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${design.image}`, {
+        const imgRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${imgPath}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (imgRes.ok) {
           const imgFile = await imgRes.json();
-          await fetch(`https://api.github.com/repos/${REPO}/contents/${design.image}`, {
+          await fetch(`https://api.github.com/repos/${REPO}/contents/${imgPath}`, {
             method: 'DELETE',
             headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ message: `Usunięto plik: ${design.title}`, sha: imgFile.sha })
+            body: JSON.stringify({ message: `Usunięto plik`, sha: imgFile.sha })
           });
         }
       } catch (_) {}
