@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Wzory Koszulek</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 0 auto; padding: 20px; background: #f8fafc; }
+h1 { text-align: center; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+.card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.tshirt-stage { position: relative; width: 240px; height: 270px; margin: 0 auto 12px; }
+.design-img { position: absolute; top: 70px; left: 75px; width: 90px; pointer-events: none; }
+.colors { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.color-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ddd; cursor: pointer; }
+.reactions { display: flex; gap: 12px; justify-content: center; margin-top: 10px; font-size: 1.2em; }
+.reactions button { background: none; border: none; cursor: pointer; font-size: 1.4em; }
+a { color: #2563eb; }
+</style>
+</head>
+<body>
+<h1>Wzory Koszulek</h1>
+<p style="text-align:center"><a href="dodaj.html">+ Dodaj nowy wzór</a></p>
+<div id="gallery" class="gallery"></div>
+
+<script>
+const SHIRT_PATH = "M70,15 L100,28 Q120,38 140,28 L170,15 L220,50 L200,95 L175,85 L175,255 L65,255 L65,85 L40,95 L20,50 Z";
+
+async function load() {
+  const res = await fetch('designs.json?' + Date.now());
+  const designs = await res.json();
+  const gallery = document.getElementById('gallery');
+  gallery.innerHTML = '';
+
+  designs.reverse().forEach(d => {
+    const reactions = JSON.parse(localStorage.getItem('react-' + d.id) || '{"fire":0,"heart":0,"up":0,"down":0}');
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3 style="margin:0 0 8px;text-align:center">${d.title}</h3>
+      <div class="tshirt-stage">
+        <svg viewBox="0 0 240 270" width="240">
+          <path class="shirt" d="${SHIRT_PATH}" fill="#1f2937"/>
+        </svg>
+        <img class="design-img" src="${d.image}" alt="${d.title}">
+      </div>
+      <div class="colors">
+        <div class="color-btn" style="background:#fff" data-color="#ffffff"></div>
+        <div class="color-btn" style="background:#1f2937" data-color="#1f2937"></div>
+        <div class="color-btn" style="background:#1d4ed8" data-color="#1d4ed8"></div>
+        <div class="color-btn" style="background:#dc2626" data-color="#dc2626"></div>
+        <div class="color-btn" style="background:#16a34a" data-color="#16a34a"></div>
+      </div>
+      <p style="text-align:center;color:#555;font-size:0.95em">${d.description || ''}</p>
+      <div class="reactions" data-id="${d.id}">
+        <button data-type="fire">🔥 <span>${reactions.fire}</span></button>
+        <button data-type="heart">❤️ <span>${reactions.heart}</span></button>
+        <button data-type="up">👍 <span>${reactions.up}</span></button>
+        <button data-type="down">👎 <span>${reactions.down}</span></button>
+      </div>
+    `;
+    gallery.appendChild(card);
+  });
+
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.onclick = () => {
+      const path = btn.closest('.card').querySelector('.shirt');
+      path.setAttribute('fill', btn.dataset.color);
+    };
+  });
+
+  document.querySelectorAll('.reactions button').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.closest('.reactions').dataset.id;
+      const type = btn.dataset.type;
+      const key = 'react-' + id;
+      const r = JSON.parse(localStorage.getItem(key) || '{"fire":0,"heart":0,"up":0,"down":0}');
+      r[type]++;
+      localStorage.setItem(key, JSON.stringify(r));
+      btn.querySelector('span').textContent = r[type];
+    };
+  });
+}
+load();
+</script>
+</body>
+</html>
