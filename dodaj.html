@@ -2,77 +2,169 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<title>Dodaj wzór</title>
+<title>Dodaj wzór · Enigma</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 20px; }
-input, textarea, button { width: 100%; padding: 12px; margin: 8px 0; font-size: 1em; border-radius: 8px; border: 1px solid #ccc; }
-button { background: #2563eb; color: white; border: none; cursor: pointer; }
-button:disabled { background: #999; }
-#status { margin-top: 16px; padding: 12px; border-radius: 8px; display: none; }
+:root { --accent: #6366f1; }
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  max-width: 520px;
+  margin: 32px auto;
+  padding: 0 16px;
+  background: #f0f4f8;
+  color: #1e293b;
+}
+h2 { margin: 0 0 8px; text-align: center; }
+.note { text-align: center; color: #64748b; font-size: .9rem; margin-bottom: 24px; }
+label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: .95rem; }
+input, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+}
+textarea { resize: vertical; min-height: 80px; }
+.file-box {
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  background: white;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.file-box:hover, .file-box.drag { border-color: var(--accent); }
+.file-box input { display: none; }
+#preview {
+  margin-top: 16px;
+  text-align: center;
+}
+#preview img {
+  max-width: 180px;
+  max-height: 180px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  background: repeating-conic-gradient(#eee 0% 25%, white 0% 50%) 50% / 20px 20px;
+}
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s;
+}
+button:hover { background: #4f46e5; }
+button:disabled { background: #94a3b8; cursor: not-allowed; }
+#status {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  display: none;
+  text-align: center;
+}
+.back { display: block; text-align: center; margin-top: 24px; color: var(--accent); text-decoration: none; }
 </style>
 </head>
 <body>
 <h2>Dodaj nowy wzór</h2>
-<p><small>Token GitHuba zapisuje się tylko w tej przeglądarce (localStorage). Nikt inny go nie zobaczy.</small></p>
+<p class="note">Token zapisuje się tylko w tej przeglądarce.</p>
 
-<label>Token GitHuba (Fine-grained, Contents: Read and write do tego repo):</label>
-<input type="password" id="token" placeholder="ghp_... lub github_pat_...">
+<label>Token GitHuba</label>
+<input type="password" id="token" placeholder="github_pat_... lub ghp_...">
 
-<label>Tytuł:</label>
-<input id="title" required>
+<label>Tytuł</label>
+<input id="title" placeholder="np. Smok, Kot, Rakieta..." required>
 
-<label>Opis:</label>
-<textarea id="desc" rows="3"></textarea>
+<label>Opis (opcjonalnie)</label>
+<textarea id="desc" placeholder="Krótki opis wzoru..."></textarea>
 
-<label>Obrazek (PNG/JPG, najlepiej z przezroczystym tłem):</label>
-<input type="file" id="file" accept="image/*" required>
+<label>Obrazek</label>
+<div class="file-box" id="fileBox">
+  <input type="file" id="file" accept="image/*">
+  <div id="fileText">Kliknij lub upuść obrazek (PNG/JPG)</div>
+  <div id="preview"></div>
+</div>
 
 <button id="btn" onclick="upload()">Wrzuć wzór</button>
 <div id="status"></div>
 
-<p style="margin-top:24px"><a href="index.html">← Wróć do galerii</a></p>
+<a class="back" href="index.html">← Wróć do galerii</a>
 
 <script>
 const REPO = 'Woland-IT/enigma';
+const tokenInput = document.getElementById('token');
+const fileInput = document.getElementById('file');
+const fileBox = document.getElementById('fileBox');
+const preview = document.getElementById('preview');
+const fileText = document.getElementById('fileText');
 
-document.getElementById('token').value = localStorage.getItem('gh_token') || '';
+tokenInput.value = localStorage.getItem('gh_token') || '';
+
+fileBox.onclick = () => fileInput.click();
+fileInput.onchange = () => showPreview(fileInput.files[0]);
+
+fileBox.ondragover = (e) => { e.preventDefault(); fileBox.classList.add('drag'); };
+fileBox.ondragleave = () => fileBox.classList.remove('drag');
+fileBox.ondrop = (e) => {
+  e.preventDefault();
+  fileBox.classList.remove('drag');
+  if (e.dataTransfer.files[0]) {
+    fileInput.files = e.dataTransfer.files;
+    showPreview(e.dataTransfer.files[0]);
+  }
+};
+
+function showPreview(file) {
+  if (!file) return;
+  fileText.textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = () => {
+    preview.innerHTML = `<img src="${reader.result}" alt="Podgląd">`;
+  };
+  reader.readAsDataURL(file);
+}
 
 async function upload() {
-  const token = document.getElementById('token').value.trim();
+  const token = tokenInput.value.trim();
   const title = document.getElementById('title').value.trim();
   const desc = document.getElementById('desc').value.trim();
-  const file = document.getElementById('file').files[0];
+  const file = fileInput.files[0];
   const status = document.getElementById('status');
   const btn = document.getElementById('btn');
 
-  if (!token || !title || !file) {
-    alert('Wypełnij token, tytuł i wybierz plik');
-    return;
-  }
+  if (!token) return showStatus('Wklej token GitHuba', 'error');
+  if (!title) return showStatus('Podaj tytuł', 'error');
+  if (!file) return showStatus('Wybierz obrazek', 'error');
 
   localStorage.setItem('gh_token', token);
   btn.disabled = true;
-  status.style.display = 'block';
-  status.style.background = '#fef3c7';
-  status.textContent = 'Wysyłam...';
+  showStatus('Wysyłam obrazek...', 'info');
 
   try {
     const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36);
-    const ext = file.name.split('.').pop().toLowerCase();
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase();
     const imagePath = `images/${id}.${ext}`;
 
-    // 1. Upload image
     const base64 = await fileToBase64(file);
     await githubPut(token, imagePath, base64.split(',')[1], `Dodano wzór: ${title}`);
 
-    // 2. Update designs.json
+    showStatus('Aktualizuję listę...', 'info');
+
     const designsRes = await fetch(`https://api.github.com/repos/${REPO}/contents/designs.json`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     const designsFile = await designsRes.json();
     let designs = [];
-    if (designsRes.ok) {
+    if (designsRes.ok && designsFile.content) {
       designs = JSON.parse(atob(designsFile.content));
     }
     designs.push({
@@ -86,13 +178,19 @@ async function upload() {
     const newContent = btoa(unescape(encodeURIComponent(JSON.stringify(designs, null, 2))));
     await githubPut(token, 'designs.json', newContent, `Aktualizacja listy: ${title}`, designsFile.sha);
 
-    status.style.background = '#d1fae5';
-    status.innerHTML = 'Gotowe! Wzór pojawi się na stronie za chwilę (odśwież GitHub Pages).<br><a href="index.html">Zobacz galerię</a>';
+    showStatus('Gotowe! Wzór pojawi się na stronie za chwilę.<br><a href="index.html">Zobacz galerię</a>', 'success');
   } catch (e) {
-    status.style.background = '#fee2e2';
-    status.textContent = 'Błąd: ' + e.message;
+    showStatus('Błąd: ' + e.message, 'error');
     btn.disabled = false;
   }
+}
+
+function showStatus(msg, type) {
+  const status = document.getElementById('status');
+  status.style.display = 'block';
+  status.innerHTML = msg;
+  status.style.background = type === 'error' ? '#fee2e2' : type === 'success' ? '#d1fae5' : '#fef3c7';
+  status.style.color = type === 'error' ? '#991b1b' : type === 'success' ? '#065f46' : '#92400e';
 }
 
 async function githubPut(token, path, contentBase64, message, sha) {
@@ -107,8 +205,8 @@ async function githubPut(token, path, contentBase64, message, sha) {
     body: JSON.stringify(body)
   });
   if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.message || 'GitHub API error');
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'Błąd GitHub API (' + res.status + ')');
   }
   return res.json();
 }
