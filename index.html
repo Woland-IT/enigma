@@ -11,7 +11,6 @@
   --accent: #6366f1;
   --text: #1e293b;
   --muted: #64748b;
-  --danger: #ef4444;
 }
 * { box-sizing: border-box; }
 body {
@@ -61,6 +60,7 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   width: 260px;
   height: 300px;
   margin: 0 auto 16px;
+  cursor: zoom-in;
 }
 .tshirt-stage svg { display: block; filter: drop-shadow(0 8px 12px rgba(0,0,0,.12)); }
 .design-img {
@@ -157,7 +157,9 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   border-radius: 16px;
   padding: 24px;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow: auto;
 }
 .modal-box h3 { margin: 0 0 16px; }
 .modal-box input, .modal-box textarea {
@@ -172,6 +174,40 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
 .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .btn-save { background: var(--accent); color: white; }
 .btn-cancel { background: #f1f5f9; }
+#editPreview { text-align: center; margin: 8px 0; }
+#editPreview img { max-width: 140px; max-height: 140px; border-radius: 8px; background: repeating-conic-gradient(#eee 0% 25%, white 0% 50%) 50% / 16px 16px; }
+.zoom-modal .modal-box {
+  max-width: 520px;
+  text-align: center;
+  padding: 16px;
+}
+.zoom-stage {
+  position: relative;
+  width: 400px;
+  height: 460px;
+  margin: 0 auto;
+}
+.zoom-stage svg { display: block; filter: drop-shadow(0 12px 20px rgba(0,0,0,.15)); }
+.zoom-design {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 155px;
+  height: 155px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.zoom-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: #64748b;
+}
 </style>
 </head>
 <body>
@@ -190,6 +226,9 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
     <h3>Edytuj wzór</h3>
     <input id="editTitle" placeholder="Tytuł">
     <textarea id="editDesc" rows="3" placeholder="Opis"></textarea>
+    <label style="font-weight:600;font-size:.9rem">Podmień obrazek (opcjonalnie)</label>
+    <input type="file" id="editFile" accept="image/*" style="margin-top:6px">
+    <div id="editPreview"></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeEdit()">Anuluj</button>
       <button class="btn-save" onclick="saveEdit()">Zapisz</button>
@@ -197,10 +236,35 @@ header a:hover { background: #4f46e5; transform: translateY(-1px); }
   </div>
 </div>
 
+<div class="modal zoom-modal" id="zoomModal">
+  <div class="modal-box">
+    <button class="zoom-close" onclick="closeZoom()">&times;</button>
+    <h3 id="zoomTitle" style="margin-top:0"></h3>
+    <div class="zoom-stage">
+      <svg viewBox="0 0 240 300" width="400">
+        <path id="zoomShirt" d="M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+      </svg>
+      <img id="zoomDesign" class="zoom-design" src="" alt="">
+    </div>
+    <div class="colors" id="zoomColors" style="margin-top:12px"></div>
+  </div>
+</div>
+
 <script>
 const REPO = 'Woland-IT/enigma';
 const SHIRT_PATH = "M60,20 C60,20 90,40 120,40 C150,40 180,20 180,20 L230,70 L200,120 L175,100 L175,280 L65,280 L65,100 L40,120 L10,70 Z";
+const COLORS = [
+  {c:'#ffffff',n:'Biała'},
+  {c:'#1e293b',n:'Czarna'},
+  {c:'#3b82f6',n:'Niebieska'},
+  {c:'#ef4444',n:'Czerwona'},
+  {c:'#22c55e',n:'Zielona'},
+  {c:'#f59e0b',n:'Żółta'},
+  {c:'#a855f7',n:'Fioletowa'},
+  {c:'#ec4899',n:'Różowa'}
+];
 let currentEditId = null;
+let currentEditImage = null;
 
 async function load() {
   const gallery = document.getElementById('gallery');
@@ -226,21 +290,14 @@ async function load() {
       card.className = 'card';
       card.innerHTML = `
         <h3>${escapeHtml(d.title)}</h3>
-        <div class="tshirt-stage">
+        <div class="tshirt-stage" data-id="${d.id}" data-title="${escapeHtml(d.title)}" data-image="${d.image}">
           <svg viewBox="0 0 240 300" width="260">
             <path class="shirt" d="${SHIRT_PATH}" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
           </svg>
           <img class="design-img" src="${d.image}" alt="${escapeHtml(d.title)}">
         </div>
         <div class="colors">
-          <div class="color-btn" style="background:#ffffff" data-color="#ffffff" title="Biała"></div>
-          <div class="color-btn" style="background:#1e293b" data-color="#1e293b" title="Czarna"></div>
-          <div class="color-btn" style="background:#3b82f6" data-color="#3b82f6" title="Niebieska"></div>
-          <div class="color-btn" style="background:#ef4444" data-color="#ef4444" title="Czerwona"></div>
-          <div class="color-btn" style="background:#22c55e" data-color="#22c55e" title="Zielona"></div>
-          <div class="color-btn" style="background:#f59e0b" data-color="#f59e0b" title="Żółta"></div>
-          <div class="color-btn" style="background:#a855f7" data-color="#a855f7" title="Fioletowa"></div>
-          <div class="color-btn" style="background:#ec4899" data-color="#ec4899" title="Różowa"></div>
+          ${COLORS.map(col => `<div class="color-btn" style="background:${col.c}" data-color="${col.c}" title="${col.n}"></div>`).join('')}
         </div>
         <p class="desc">${escapeHtml(d.description || '')}</p>
         <div class="reactions" data-id="${d.id}">
@@ -259,10 +316,15 @@ async function load() {
     });
 
     document.querySelectorAll('.color-btn').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
         const path = btn.closest('.card').querySelector('.shirt');
         path.setAttribute('fill', btn.dataset.color);
       };
+    });
+
+    document.querySelectorAll('.tshirt-stage').forEach(stage => {
+      stage.onclick = () => openZoom(stage.dataset.id, stage.dataset.title, stage.dataset.image);
     });
 
     document.querySelectorAll('.reactions button').forEach(btn => {
@@ -290,15 +352,38 @@ async function load() {
   }
 }
 
+function openZoom(id, title, image) {
+  document.getElementById('zoomTitle').textContent = title;
+  document.getElementById('zoomDesign').src = image;
+  const colorsDiv = document.getElementById('zoomColors');
+  colorsDiv.innerHTML = COLORS.map(col =>
+    `<div class="color-btn" style="background:${col.c}" data-color="${col.c}" title="${col.n}"></div>`
+  ).join('');
+  colorsDiv.querySelectorAll('.color-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.getElementById('zoomShirt').setAttribute('fill', btn.dataset.color);
+    };
+  });
+  document.getElementById('zoomModal').classList.add('show');
+}
+
+function closeZoom() {
+  document.getElementById('zoomModal').classList.remove('show');
+}
+
 function openEdit(id) {
   currentEditId = id;
+  document.getElementById('editFile').value = '';
+  document.getElementById('editPreview').innerHTML = '';
   fetch('designs.json?' + Date.now())
     .then(r => r.json())
     .then(designs => {
       const d = designs.find(x => x.id === id);
       if (!d) return;
+      currentEditImage = d.image;
       document.getElementById('editTitle').value = d.title;
       document.getElementById('editDesc').value = d.description || '';
+      document.getElementById('editPreview').innerHTML = `<img src="${d.image}" alt="aktualny">`;
       document.getElementById('editModal').classList.add('show');
     });
 }
@@ -306,28 +391,50 @@ function openEdit(id) {
 function closeEdit() {
   document.getElementById('editModal').classList.remove('show');
   currentEditId = null;
+  currentEditImage = null;
 }
+
+document.getElementById('editFile').onchange = function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('editPreview').innerHTML = `<img src="${reader.result}" alt="nowy">`;
+  };
+  reader.readAsDataURL(file);
+};
 
 async function saveEdit() {
   const token = localStorage.getItem('gh_token');
   if (!token || !currentEditId) return;
   const title = document.getElementById('editTitle').value.trim();
   const desc = document.getElementById('editDesc').value.trim();
+  const file = document.getElementById('editFile').files[0];
   if (!title) return alert('Podaj tytuł');
 
   try {
+    let imagePath = currentEditImage;
+
+    if (file) {
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+      imagePath = `images/${currentEditId}.${ext}`;
+      const base64 = await fileToBase64(file);
+      await githubPut(token, imagePath, base64.split(',')[1], `Podmiana obrazka: ${title}`);
+    }
+
     const res = await fetch(`https://api.github.com/repos/${REPO}/contents/designs.json`, {
       headers: { Authorization: `Bearer ${token}` }
     });
-    const file = await res.json();
-    let designs = JSON.parse(atob(file.content));
+    const designsFile = await res.json();
+    let designs = JSON.parse(atob(designsFile.content));
     const idx = designs.findIndex(d => d.id === currentEditId);
     if (idx === -1) throw new Error('Nie znaleziono');
     designs[idx].title = title;
     designs[idx].description = desc;
+    designs[idx].image = imagePath;
 
     const newContent = btoa(unescape(encodeURIComponent(JSON.stringify(designs, null, 2))));
-    await githubPut(token, 'designs.json', newContent, `Edycja: ${title}`, file.sha);
+    await githubPut(token, 'designs.json', newContent, `Edycja: ${title}`, designsFile.sha);
     closeEdit();
     load();
   } catch (e) {
@@ -393,6 +500,15 @@ async function githubPut(token, path, contentBase64, message, sha) {
     throw new Error(err.message || 'GitHub API error');
   }
   return res.json();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 function escapeHtml(str) {
